@@ -43,7 +43,7 @@ The instructor-provided production implementation of `LlmClient` should be suppl
 $env:LLM_API_KEY = "your-key-for-this-terminal-only"
 ```
 
-If an LLM operation is attempted without the variable, the API returns `503 SERVICE_UNAVAILABLE`. Model failures, timeouts, or malformed LLM replies return `502 MODEL_UNAVAILABLE`. The offline strategies remain available for local demos.
+If an LLM operation is attempted without the variable, the API returns `503 SERVICE_UNAVAILABLE`. Model failures, timeouts, or malformed LLM replies return `502 LLM_GATEWAY_ERROR`. The offline strategies remain available for local demos.
 
 ## TaskApi operations
 
@@ -61,6 +61,29 @@ If an LLM operation is attempted without the variable, the API returns `503 SERV
 | `breakDownTask(id, key)` | 201 | 400, 404, 422, 502, 503 | Produces and saves subtasks atomically |
 
 Examples are printed by `Main`; the contract and exact error shape are in [API_CONTRACT.md](API_CONTRACT.md).
+
+## Example calls and printed responses
+
+`Main` prints each response in the following `HTTP <status>` plus JSON format. These are abbreviated bodies; live values such as `id` and `createdAt` vary.
+
+| Operation | Example call | Printed response |
+|---|---|---|
+| Create | `api.createTask(request, "create-1")` | `HTTP 201` + created task JSON |
+| Get | `api.getTask(1)` | `HTTP 200` + task JSON |
+| List | `api.listTasks(new TaskQuery.Builder().search("resume").build())` | `HTTP 200` + task array JSON |
+| List by priority | `api.listByPriority("HIGH")` | `HTTP 200` + HIGH-priority task array |
+| Update | `api.updateTask(1, request)` | `HTTP 200` + updated task JSON |
+| Delete | `api.deleteTask(1)` | `HTTP 200` + `{"message":"Task deleted"}` |
+| Create subtask | `api.createSubtask(1, request)` | `HTTP 201` + child task JSON with `parentId: 1` |
+| List subtasks | `api.listSubtasks(1)` | `HTTP 200` + child-task array JSON |
+| Create from text | `api.createTaskFromText("Remind me to call recruiter tomorrow", "text-1")` | `HTTP 201` + validated task JSON |
+| Break down | `api.breakDownTask(1, "break-1")` | `HTTP 201` + created-subtask array JSON |
+| Validation failure | `api.createTask(new TaskRequest("", "", "yes", "2026-02-30", "URGENT"), null)` | `HTTP 400` + the validation error JSON shown below |
+
+```text
+HTTP 400
+{"error":{"code":"VALIDATION_ERROR","message":"Validation failed","details":[{"field":"title","issue":"must not be empty"}]}}
+```
 
 ## Design choices and patterns
 

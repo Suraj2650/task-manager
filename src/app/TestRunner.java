@@ -54,6 +54,12 @@ public final class TestRunner {
         check(api.deleteTask(2).getStatus() == 200 && api.listSubtasks(2).getStatus() == 404, "deletes a parent and its subtasks");
         check(audit.count("CREATED") >= 4 && audit.count("DELETED") >= 4, "notifies event listeners");
         check(api.createTaskFromText("Remind me to prepare interview tomorrow", null).getStatus() == 201, "creates from offline text parser through validation");
+        check(api.createTaskFromText("Remind me to pay rent on the 1st of every month", null).getBody().contains("dueDate"), "handles monthly first-date text offline");
+
+        if (System.getenv("LLM_API_KEY") == null || System.getenv("LLM_API_KEY").trim().isEmpty()) {
+            TaskApi missingKeyApi = new TaskApi(service, new LlmTaskParser(new CountingLlmClient("{}")), new RuleBasedBreakdownStrategy(), store);
+            check(missingKeyApi.createTaskFromText("requires key", null).getStatus() == 503, "returns 503 when LLM key is missing");
+        }
 
         CountingLlmClient validClient = new CountingLlmClient("{\"title\":\"AI task\",\"description\":\"Created by fake client\",\"dueDate\":null,\"priority\":\"LOW\",\"completed\":\"false\"}");
         TaskApi fakeLlmApi = new TaskApi(service, new LlmTaskParser(validClient, false), new RuleBasedBreakdownStrategy(), store);
