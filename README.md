@@ -43,7 +43,7 @@ The instructor-provided production implementation of `LlmClient` should be suppl
 $env:LLM_API_KEY = "your-key-for-this-terminal-only"
 ```
 
-If an LLM operation is attempted without the variable, the API returns `503 SERVICE_UNAVAILABLE`. Model failures, timeouts, or malformed LLM replies return `502 LLM_GATEWAY_ERROR`. The offline strategies remain available for local demos.
+If an LLM operation is attempted without the variable, the API returns `503 SERVICE_UNAVAILABLE`. Model failures, timeouts, malformed replies, or invalid parsed model values return `502 BAD_GATEWAY`; no task is saved. The offline strategies remain available for local demos.
 
 ## TaskApi operations
 
@@ -103,7 +103,7 @@ HTTP 400
 
 ## LLM prompts and safety
 
-Task creation prompt includes today’s date and requests only a small JSON object with `title`, `description`, `dueDate`, and optional `recurrence`. The core `Task` model in the brief has no recurrence field, so recurrence is retained by `ParsedTask` during parsing while a created task receives the specified defaults of `completed=false` and `priority=MEDIUM`. The breakdown prompt requests exactly one `title|description` subtask per line. Fixed formats make JDK-only parsing reliable.
+`TaskParser` has the documented strategy signature `parse(String text, String today)`. Task creation supplies today’s ISO date and requests only a small JSON object with `title`, `description`, `dueDate`, and optional `recurrence`. The core `Task` model in the brief has no recurrence field, so recurrence is retained by `ParsedTask` during parsing while a created task receives the specified defaults of `completed=false` and `priority=MEDIUM`. The breakdown prompt requests exactly one `title|description` subtask per line. Fixed formats make JDK-only parsing reliable.
 
 Neither parser trusts model output: it becomes a `TaskRequest` and passes through the same service validation as manual creation. A malformed breakdown is rejected before any child is saved.
 

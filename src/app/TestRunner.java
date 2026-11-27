@@ -70,6 +70,8 @@ public final class TestRunner {
         int beforeBadParser = repository.findAll().size();
         TaskApi malformedLlmApi = new TaskApi(service, new LlmTaskParser(new CountingLlmClient("not JSON"), false), new RuleBasedBreakdownStrategy(), store);
         check(malformedLlmApi.createTaskFromText("bad model reply", null).getStatus() == 502 && repository.findAll().size() == beforeBadParser, "rejects malformed LLM task output without saving");
+        TaskApi invalidLlmApi = new TaskApi(service, new LlmTaskParser(new CountingLlmClient("{\"title\":\"\",\"description\":\"bad output\",\"dueDate\":\"2026-02-30\"}"), false), new RuleBasedBreakdownStrategy(), store);
+        check(invalidLlmApi.createTaskFromText("invalid model values", null).getStatus() == 502 && repository.findAll().size() == beforeBadParser, "converts invalid model values to 502 without saving");
         TaskApi failedLlmApi = new TaskApi(service, new LlmTaskParser(new ThrowingLlmClient(), false), new RuleBasedBreakdownStrategy(), store);
         check(failedLlmApi.createTaskFromText("failed model call", null).getStatus() == 502 && repository.findAll().size() == beforeBadParser, "returns 502 when fake LLM throws");
 

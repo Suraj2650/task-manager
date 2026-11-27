@@ -39,6 +39,10 @@ public final class Main {
         print("List tasks", api.listTasks(new TaskQuery.Builder().completed(false).search("resume").build()));
         print("List HIGH priority", api.listByPriority("HIGH"));
         print("Sorted task list", api.listTasks(new TaskQuery.Builder().sortBy("dueDate").order("asc").build()));
+        int createdBeforeRemoval = audit.count("CREATED");
+        service.removeListener(audit);
+        print("Create after removing audit listener", api.createTask(new TaskRequest("Listener check", "Audit listener must not receive this event", "false", null, "LOW"), null));
+        System.out.println("Audit CREATED before removal=" + createdBeforeRemoval + ", after removal=" + audit.count("CREATED"));
         print("Delete parent and subtasks", api.deleteTask(1));
         System.out.println("Audit counts: CREATED=" + audit.count("CREATED") + ", DELETED=" + audit.count("DELETED"));
     }

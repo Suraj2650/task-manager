@@ -1,7 +1,7 @@
 package service;
 
 import exception.ApiException;
-import exception.LlmGatewayException;
+import exception.BadGatewayException;
 import exception.ServiceUnavailableException;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,13 +41,13 @@ public final class LlmBreakdownStrategy implements BreakdownStrategy {
         } catch (ApiException exception) {
             throw exception;
         } catch (Exception exception) {
-            throw new LlmGatewayException("LLM request failed");
+            throw new BadGatewayException("LLM request failed");
         }
     }
 
     private List<TaskRequest> parseReply(String reply) {
         if (reply == null || reply.trim().isEmpty()) {
-            throw new LlmGatewayException("LLM returned an empty breakdown");
+            throw new BadGatewayException("LLM returned an empty breakdown");
         }
         List<TaskRequest> requests = new ArrayList<>();
         for (String line : reply.split("\\R")) {
@@ -58,17 +58,17 @@ public final class LlmBreakdownStrategy implements BreakdownStrategy {
             int separator = trimmed.indexOf('|');
             if (separator <= 0 || separator != trimmed.lastIndexOf('|')
                     || separator == trimmed.length() - 1) {
-                throw new LlmGatewayException("LLM returned malformed breakdown output");
+                throw new BadGatewayException("LLM returned malformed breakdown output");
             }
             String title = trimmed.substring(0, separator).trim();
             String description = trimmed.substring(separator + 1).trim();
             if (title.isEmpty() || description.isEmpty()) {
-                throw new LlmGatewayException("LLM returned malformed breakdown output");
+                throw new BadGatewayException("LLM returned malformed breakdown output");
             }
             requests.add(new TaskRequest(title, description, "false", null, "MEDIUM"));
         }
         if (requests.isEmpty()) {
-            throw new LlmGatewayException("LLM returned an empty breakdown");
+            throw new BadGatewayException("LLM returned an empty breakdown");
         }
         return requests;
     }

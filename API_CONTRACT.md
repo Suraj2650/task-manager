@@ -60,7 +60,7 @@ Every error uses this same shape:
 | 400 | `VALIDATION_ERROR` | Request input or query parameter is invalid |
 | 404 | `NOT_FOUND` | Requested task does not exist |
 | 422 | `IDEMPOTENCY_CONFLICT` | Existing idempotency key has different request content |
-| 502 | `LLM_GATEWAY_ERROR` | Model call failed, timed out, or returned malformed output |
+| 502 | `BAD_GATEWAY` | Model call failed, timed out, or returned malformed/invalid output |
 | 503 | `SERVICE_UNAVAILABLE` | Required `LLM_API_KEY` is missing |
 | 500 | `INTERNAL_ERROR` | Unhandled failure at the API boundary |
 

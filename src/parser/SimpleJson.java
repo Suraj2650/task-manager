@@ -1,6 +1,6 @@
 package parser;
 
-import exception.LlmGatewayException;
+import exception.BadGatewayException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -13,7 +13,7 @@ public final class SimpleJson {
 
     public static String requiredValue(String json, String field) {
         if (!hasField(json, field)) {
-            throw new LlmGatewayException("LLM returned malformed JSON");
+            throw new BadGatewayException("LLM returned malformed JSON");
         }
         return value(json, field);
     }
@@ -29,7 +29,7 @@ public final class SimpleJson {
     private static String value(String json, String field) {
         Matcher matcher = Pattern.compile("\\\"" + field + "\\\"\\s*:\\s*(null|\\\"([^\\\"]*)\\\"|true|false)").matcher(json);
         if (!matcher.find()) {
-            throw new LlmGatewayException("LLM returned malformed JSON");
+            throw new BadGatewayException("LLM returned malformed JSON");
         }
         return "null".equals(matcher.group(1)) ? null : matcher.group(2) != null ? matcher.group(2) : matcher.group(1);
     }

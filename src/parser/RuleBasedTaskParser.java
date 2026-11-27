@@ -7,10 +7,10 @@ import java.util.regex.Pattern;
 /** Offline fallback for common prompts; intentionally limited and predictable. */
 public final class RuleBasedTaskParser implements TaskParser {
     @Override
-    public ParsedTask parse(String text) {
+    public ParsedTask parse(String text, String todayText) {
         String clean = text == null ? "" : text.trim();
         String lower = clean.toLowerCase();
-        LocalDate today = LocalDate.now();
+        LocalDate today = LocalDate.parse(todayText);
         String due = null;
         String recurrence = null;
         if (lower.contains("tomorrow")) {

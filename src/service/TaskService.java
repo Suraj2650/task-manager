@@ -19,7 +19,7 @@ public final class TaskService {
   return saved;
  }
  private Task createInternal(TaskRequest request,Integer parentId){Values v=validate(request);Task task=repository.save(new Task.Builder().title(v.title).description(v.description).completed(v.completed).dueDate(v.dueDate).priority(v.priority).parentId(parentId).createdAt(System.currentTimeMillis()).build());notifyListeners("CREATED",task);return task;}
- public Task get(int id){Task t=repository.findById(id);if(t==null)throw new ResourceNotFoundException("Task "+id+" was not found");return t;}
+ public Task get(int id){Task t=repository.findById(id);if(t==null)throw new NotFoundException("Task "+id+" was not found");return t;}
  public Task update(int id,TaskRequest request){Task old=get(id);Values v=validate(request);Task updated=repository.save(old.toBuilder().title(v.title).description(v.description).completed(v.completed).dueDate(v.dueDate).priority(v.priority).build());notifyListeners("UPDATED",updated);if(updated.isCompleted()&&!old.isCompleted())notifyListeners("COMPLETED",updated);return updated;}
  public void delete(int id){Task task=get(id);for(Task child:new ArrayList<>(repository.findByParentId(id)))delete(child.getId());repository.delete(id);notifyListeners("DELETED",task);}
  public List<Task> listSubtasks(int parentId){get(parentId);return repository.findByParentId(parentId);}
