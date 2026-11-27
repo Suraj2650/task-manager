@@ -61,7 +61,7 @@ public final class TestRunner {
             check(missingKeyApi.createTaskFromText("requires key", null).getStatus() == 503, "returns 503 when LLM key is missing");
         }
 
-        CountingLlmClient validClient = new CountingLlmClient("{\"title\":\"AI task\",\"description\":\"Created by fake client\",\"dueDate\":null,\"priority\":\"LOW\",\"completed\":\"false\"}");
+        CountingLlmClient validClient = new CountingLlmClient("{\"title\":\"AI task\",\"description\":\"Created by fake client\",\"dueDate\":null,\"recurrence\":null}");
         TaskApi fakeLlmApi = new TaskApi(service, new LlmTaskParser(validClient, false), new RuleBasedBreakdownStrategy(), store);
         ApiResponse aiFirst = fakeLlmApi.createTaskFromText("create an AI task", "ai-once");
         ApiResponse aiReplay = fakeLlmApi.createTaskFromText("create an AI task", "ai-once");

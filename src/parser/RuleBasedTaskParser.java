@@ -12,6 +12,7 @@ public final class RuleBasedTaskParser implements TaskParser {
         String lower = clean.toLowerCase();
         LocalDate today = LocalDate.now();
         String due = null;
+        String recurrence = null;
         if (lower.contains("tomorrow")) {
             due = today.plusDays(1).toString();
         } else if (lower.contains("today")) {
@@ -19,6 +20,7 @@ public final class RuleBasedTaskParser implements TaskParser {
         } else if (lower.contains("every month") && (lower.contains("1st") || lower.contains("first"))) {
             LocalDate first = today.withDayOfMonth(1);
             due = (first.isAfter(today) ? first : first.plusMonths(1)).toString();
+            recurrence = "MONTHLY";
         } else {
             Matcher date = Pattern.compile("(\\d{4}-\\d{2}-\\d{2})").matcher(clean);
             if (date.find()) {
@@ -31,6 +33,6 @@ public final class RuleBasedTaskParser implements TaskParser {
         if (title.isEmpty()) {
             title = clean;
         }
-        return new ParsedTask(title, clean, due, "MEDIUM", "false");
+        return new ParsedTask(title, clean, due, recurrence);
     }
 }

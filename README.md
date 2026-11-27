@@ -103,7 +103,7 @@ HTTP 400
 
 ## LLM prompts and safety
 
-Task creation prompt includes today’s date and requests only a small JSON object with `title`, `description`, `dueDate`, `priority`, and `completed`. The breakdown prompt requests exactly one `title|description` subtask per line. Fixed formats make JDK-only parsing reliable.
+Task creation prompt includes today’s date and requests only a small JSON object with `title`, `description`, `dueDate`, and optional `recurrence`. The core `Task` model in the brief has no recurrence field, so recurrence is retained by `ParsedTask` during parsing while a created task receives the specified defaults of `completed=false` and `priority=MEDIUM`. The breakdown prompt requests exactly one `title|description` subtask per line. Fixed formats make JDK-only parsing reliable.
 
 Neither parser trusts model output: it becomes a `TaskRequest` and passes through the same service validation as manual creation. A malformed breakdown is rejected before any child is saved.
 
