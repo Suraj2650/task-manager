@@ -15,6 +15,7 @@ import service.TaskService;
 /** Run this class for a small, offline, no-framework demonstration. */
 public final class Main {
     public static void main(String[] args) {
+        System.out.println("Task Manager started");
         InMemoryTaskRepository repository = InMemoryTaskRepository.getInstance();
         repository.clear();
         IdempotencyStore.getInstance().clear();

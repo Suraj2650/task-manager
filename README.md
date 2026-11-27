@@ -97,6 +97,10 @@ HTTP 400
 | Dependency inversion | `TaskService` receives `TaskRepository` interface |
 | Single responsibility | API formatting, business rules, storage, parsing, and events are separate |
 
+### In-memory singleton and thread safety
+
+`InMemoryTaskRepository` and `IdempotencyStore` are eager singletons with private constructors and `getInstance()` accessors. Their state-changing/check-and-save methods are synchronized: task ID assignment and storage are protected in the repository, while idempotency replay/action/response recording is atomic in the idempotency store. This is sufficient for the assignment's single-process in-memory service; persistent multi-process storage would require a database-level approach.
+
 ## LLM prompts and safety
 
 Task creation prompt includes today’s date and requests only a small JSON object with `title`, `description`, `dueDate`, `priority`, and `completed`. The breakdown prompt requests exactly one `title|description` subtask per line. Fixed formats make JDK-only parsing reliable.
