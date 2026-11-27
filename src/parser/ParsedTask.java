@@ -1,0 +1,3 @@
+package parser;
+/** Parsed model output, still untrusted until TaskService validates it. */
+public final class ParsedTask { private final String title,description,dueDate,priority,completed; public ParsedTask(String title,String description,String dueDate,String priority,String completed){this.title=title;this.description=description;this.dueDate=dueDate;this.priority=priority;this.completed=completed;} public String getTitle(){return title;} public String getDescription(){return description;} public String getDueDate(){return dueDate;} public String getPriority(){return priority;} public String getCompleted(){return completed;} }
